@@ -12,9 +12,10 @@
   - **Motor de Voz:** Vapi / Retell AI (Opción C).
   - **Orquestación/Flujos:** n8n.
   - **Backend Determinista:** Node.js (TypeScript) + Supabase (PostgreSQL).
-  - **Handoff:** SIP Transfer / Twilio SMS.
-
----
+- **Estrategia Git:**
+  - Rama `main`: Solo para versiones estables listas para producción. Solo se sube a esta rama bajo petición explícita.
+  - Rama `David`: Rama de trabajo para los desarrollos generados por el agente (esta sesión). Todo el avance del MVP en Fase 1 está aquí.
+  - Rama `Juan`: Rama de trabajo colaborativa para el otro integrante del equipo.
 
 ## 2. Especialistas (Roles de Agentes)
 
@@ -64,6 +65,8 @@ Para asegurar el éxito, el desarrollo se compartimenta en los siguientes "Agent
   - **Log:** Como "Agente DB", se escribió `db/schema.sql` definiendo las tablas `businesses`, `services`, `customers` y `bookings`. Se implementó el campo `status` ENUM (PENDING/CONFIRMED) y `call_session_id` para garantizar el bloqueo blando (Soft-Locking) durante la llamada.
 - **2026-03-22 (Sesión Backend Node):**
   - **Log:** Como "Agente Backend", se creó la carpeta `backend` configurando una API en Express. Se expusieron las 3 _Tools_ necesarias para Vapi (`check-availability`, `lock-slot`, `confirm-booking`) y se conectó la lógica con el cliente de Supabase garantizando el Commit de dos fases.
-- **2026-03-22 (Sesión Agente Voz):**
-  - **Log:** Como "Agente Voz", se diseñó `voice_agent/vapi_assistant_config.json`, incluyendo un Prompt muy estricto (Order Taker, sin alucinaciones de horario) y la inyección técnica de las tools (con llamadas asíncronas y un payload alineado al backend). 
+- **2026-03-22 (GitHub & README):** 
+  - **Log:** Se creó el archivo `.gitignore` y un `README.md` explicativo del sistema. Se realizó el commit inicial y se subió todo el proyecto a la rama `main` en GitHub (`trasteroslp-jpg/chatvoz`). 
+- **2026-03-22 (Sesión Conexión Supabase MCP):**
+  - **Log:** Se detectó que el proyecto `GMapsPro` no era el correcto. Como "Agente DB", se creó desde cero el nuevo proyecto **`Chatvoz`** (ID: `fvsltvsqeufivajjksvq`) vía MCP. Se aplicó el esquema `db/schema.sql`, se configuró el `.env` del backend con la `SERVICE_ROLE_KEY` y se insertó el primer cliente de prueba (Barbería Premium Madrid).
   - **Siguiente Paso:** Validar que los scripts y servidores conecten correctamente en un test en vivo (Despliegue de DB en Supabase + Lanzar servidor Node + Conectar Vapi UI con nuestro Assistant Config). Tras esto, habilitar el "Agente Integraciones" (n8n).
