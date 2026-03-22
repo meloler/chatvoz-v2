@@ -38,14 +38,15 @@
               },
               "businessId": {
                 "type": "string",
-                "description": "ID interno de la barbería/local (usar default por ahora)."
+                "description": "ID interno de la barbería/local.",
+                "default": "550e8400-e29b-41d4-a716-446655440000"
               }
             },
             "required": ["date"]
           }
         },
         "server": {
-          "url": "https://TU-BACKEND-URL/api/tools/check-availability"
+          "url": "https://whole-sites-shake.loca.lt/api/tools/check-availability"
         }
       },
       {
@@ -61,9 +62,19 @@
                 "type": "string",
                 "description": "ID de la llamada actual de Vapi para traceo."
               },
+              "businessId": {
+                "type": "string",
+                "description": "ID de la barbería.",
+                "default": "550e8400-e29b-41d4-a716-446655440000"
+              },
               "customerPhone": {
                 "type": "string",
                 "description": "Número de teléfono del cliente con código de país."
+              },
+              "serviceId": {
+                "type": "string",
+                "description": "ID del servicio (por ahora Corte Clásico).",
+                "default": "04071850-8b9a-4e1b-b79e-727878347895"
               },
               "startTime": {
                 "type": "string",
@@ -78,7 +89,7 @@
           }
         },
         "server": {
-          "url": "https://TU-BACKEND-URL/api/tools/lock-slot"
+          "url": "https://whole-sites-shake.loca.lt/api/tools/lock-slot"
         }
       },
       {
@@ -105,14 +116,14 @@
           }
         },
         "server": {
-          "url": "https://TU-BACKEND-URL/api/tools/confirm-booking"
+          "url": "https://whole-sites-shake.loca.lt/api/tools/confirm-booking"
         }
       }
     ]
   },
   "voice": {
-    "provider": "11labs",
-    "voiceId": "pNInz6obbfDQGcgMyIGC"
+    "provider": "openai",
+    "voiceId": "shimmer"
   },
   "firstMessage": "¡Hola! Gracias por llamar a la Peluquería. ¿En qué te puedo ayudar hoy?",
   "endCallPhrases": ["hasta luego", "nos vemos", "adiós", "lo transfiero con un encargado"]
