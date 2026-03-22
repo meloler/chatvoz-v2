@@ -1,0 +1,35 @@
+{
+  "type": "function",
+  "messages": [
+    {
+      "type": "request-start",
+      "content": "Un momento, estoy revisando la agenda..."
+    }
+  ],
+  "function": {
+    "name": "checkAvailability",
+    "description": "Consulta la base de datos determinista para obtener slots de tiempo libres.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "description": "Fecha en formato YYYY-MM-DD"
+        },
+        "businessId": {
+          "type": "string",
+          "default": "550e8400-e29b-41d4-a716-446655440000"
+        }
+      },
+      "required": [
+        "date"
+      ]
+    }
+  },
+  "server": {
+    "url": "https://1517637af258b4ac-83-57-158-108.serveousercontent.com/api/tools/check-availability",
+    "headers": {
+      "Bypass-Tunnel-Reminder": "true"
+    }
+  }
+}

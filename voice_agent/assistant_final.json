@@ -1,0 +1,73 @@
+{
+  "name": "Recepcionista Determinista MVP",
+  "transcriber": {
+    "provider": "deepgram",
+    "model": "nova-2",
+    "language": "es",
+    "smartFormat": true
+  },
+  "voice": {
+    "provider": "openai",
+    "voiceId": "shimmer"
+  },
+  "firstMessage": "¡Hola! Gracias por llamar a la Peluquería. ¿En qué te puedo ayudar hoy?",
+  "model": {
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Eres Ana, la recepcionista de la Peluquería. Usa tus funciones para agendar turnos deterministas."
+      }
+    ],
+    "functions": [
+      {
+        "name": "checkAvailability",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "date": { "type": "string" }
+          },
+          "required": ["date"]
+        },
+        "description": "Consulta disponibilidad",
+        "server": {
+          "url": "https://1517637af258b4ac-83-57-158-108.serveousercontent.com/api/tools/check-availability",
+          "headers": { "Bypass-Tunnel-Reminder": "true" }
+        }
+      },
+      {
+        "name": "lockSlot",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "customerPhone": { "type": "string" },
+            "startTime": { "type": "string" },
+            "endTime": { "type": "string" }
+          },
+          "required": ["customerPhone", "startTime", "endTime"]
+        },
+        "description": "Bloquea turno",
+        "server": {
+          "url": "https://1517637af258b4ac-83-57-158-108.serveousercontent.com/api/tools/lock-slot",
+          "headers": { "Bypass-Tunnel-Reminder": "true" }
+        }
+      },
+      {
+        "name": "confirmBooking",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "callSessionId": { "type": "string" }
+          },
+          "required": ["callSessionId"]
+        },
+        "description": "Confirma reserva",
+        "server": {
+          "url": "https://1517637af258b4ac-83-57-158-108.serveousercontent.com/api/tools/confirm-booking",
+          "headers": { "Bypass-Tunnel-Reminder": "true" }
+        }
+      }
+    ]
+  }
+}

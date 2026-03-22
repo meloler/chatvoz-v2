@@ -9,6 +9,15 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+// SUPER-LOGGER: Ver cada petición en tiempo real
+app.use((req, res, next) => {
+    console.log(`[${new Date().toISOString()}] RECIBIDO: ${req.method} ${req.url}`);
+    if (Object.keys(req.body).length > 0) {
+        console.log(`[Payload]:`, JSON.stringify(req.body, null, 2));
+    }
+    next();
+});
+
 // Main Webhook Routes consumidas por (Vapi / Retell)
 app.post('/api/tools/check-availability', checkAvailability);
 app.post('/api/tools/lock-slot', lockSlot);

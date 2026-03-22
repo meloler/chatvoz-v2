@@ -1,0 +1,26 @@
+{
+  "type": "function",
+  "messages": [
+    {
+      "type": "request-start",
+      "content": "Anotándolo en el calendario..."
+    }
+  ],
+  "function": {
+    "name": "confirmBooking",
+    "description": "Sella la reserva de forma definitiva.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "callSessionId": { "type": "string" }
+      },
+      "required": ["callSessionId"]
+    }
+  },
+  "server": {
+    "url": "https://1517637af258b4ac-83-57-158-108.serveousercontent.com/api/tools/confirm-booking",
+    "headers": {
+      "Bypass-Tunnel-Reminder": "true"
+    }
+  }
+}

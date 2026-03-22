@@ -1,0 +1,25 @@
+{
+  "type": "function",
+  "function": {
+    "name": "lockSlot",
+    "description": "Pre-bloquea un slot de tiempo.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "callSessionId": { "type": "string" },
+        "businessId": { "type": "string", "default": "550e8400-e29b-41d4-a716-446655440000" },
+        "customerPhone": { "type": "string" },
+        "serviceId": { "type": "string", "default": "04071850-8b9a-4e1b-b79e-727878347895" },
+        "startTime": { "type": "string" },
+        "endTime": { "type": "string" }
+      },
+      "required": ["customerPhone", "startTime", "endTime"]
+    }
+  },
+  "server": {
+    "url": "https://1517637af258b4ac-83-57-158-108.serveousercontent.com/api/tools/lock-slot",
+    "headers": {
+      "Bypass-Tunnel-Reminder": "true"
+    }
+  }
+}
