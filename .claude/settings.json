@@ -1,0 +1,6 @@
+{
+  "env": {
+    "VAPI_API_KEY": "b4862656-79d2-45ed-bc85-6cc4aef5f621"
+  },
+  "enableAllProjectMcpServers": true
+}

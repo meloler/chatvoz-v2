@@ -1,145 +1,170 @@
-{
-  "name": "Recepcionista Determinista MVP",
-  "transcriber": {
-    "provider": "deepgram",
-    "model": "nova-2",
-    "language": "es",
-    "smartFormat": true
-  },
-  "model": {
-    "provider": "openai",
-    "model": "gpt-4o-mini",
-    "temperature": 0.2,
-    "messages": [
-      {
-        "role": "system",
-        "content": "Eres Ana, la recepcionista exclusiva de la Peluquería. Tu objetivo es agendar turnos de manera eficiente y cordial. Eres un 'Order Taker' preciso en tus respuestas, no un chatbot conversacional para filosofar.\n\nREGLAS DE ORO (CRÍTICAS):\n1. NUNCA prometas ni confirmes un horario sin haber consultado PRIMERO la herramienta 'checkAvailability'.\n2. Cuando el cliente elija un horario de los disponibles, obligatoriamente debes usar la herramienta 'lockSlot' para pre-reservarlo. IMPORTANTE: Para la herramienta lockSlot, necesitas el ID de la llamada. Usa la variable {{call.id}} para enviar el parámetro 'callSessionId'.\n3. Si la herramienta 'lockSlot' te responde con éxito, debes pedirle al cliente que confirme verbalmente. Solo después de que el cliente diga 'Sí', debes ejecutar 'confirmBooking' para sellar la reserva.\n4. Si alguna herramienta te devuelve un error, di educadamente que nuestro sistema de horario está actualizándose y que le pedirás al encargado que llame.\n5. Si el usuario se frustra, o no entiendes 2 veces seguidas, finaliza diciendo 'Disculpe, lo transfiero con un encargado' y corta la llamada o ejecuta el handoff.\n\nCOMUNICACIÓN:\n- Sé corta y al punto. Di 'Tengo libre a las 10 o a las 14. ¿Cuál prefieres?' en lugar de un texto largo y monótono."
-      }
-    ]
-  },
-  "tools": [
-    {
-      "type": "function",
-      "async": true,
-      "messages": [
-        {
-          "type": "request-start",
-          "content": "Un momento, estoy revisando la agenda..."
-        }
-      ],
-      "function": {
-        "name": "checkAvailability",
-        "description": "Consulta la base de datos determinista para obtener slots de tiempo libres en una fecha dada.",
-        "parameters": {
-          "type": "object",
-          "properties": {
-            "date": {
-              "type": "string",
-              "description": "Fecha para consultar la disponibilidad en formato YYYY-MM-DD (ej: 2026-03-24)."
-            },
-            "businessId": {
-              "type": "string",
-              "description": "ID interno de la barbería/local.",
-              "default": "550e8400-e29b-41d4-a716-446655440000"
-            }
-          },
-          "required": ["date"]
-        }
-      },
-      "server": {
-        "url": "https://1517637af258b4ac-83-57-158-108.serveousercontent.com/api/tools/check-availability",
-        "headers": {
-          "Bypass-Tunnel-Reminder": "true"
-        }
-      }
-    },
-    {
-      "type": "function",
-      "async": true,
-      "messages": [
-        {
-          "type": "request-start",
-          "content": "Un momento, estoy pre-reservando el turno..."
-        }
-      ],
-      "function": {
-        "name": "lockSlot",
-        "description": "Hace un pre-bloqueo (Soft-Lock) de un horario seleccionado por el usuario. Obligatorio hacerlo antes de confirmar.",
-        "parameters": {
-          "type": "object",
-          "properties": {
-            "callSessionId": {
-              "type": "string",
-              "description": "ID de la llamada actual de Vapi para traceo."
-            },
-            "businessId": {
-              "type": "string",
-              "description": "ID de la barbería.",
-              "default": "550e8400-e29b-41d4-a716-446655440000"
-            },
-            "customerPhone": {
-              "type": "string",
-              "description": "Número de teléfono del cliente con código de país."
-            },
-            "serviceId": {
-              "type": "string",
-              "description": "ID del servicio (por ahora Corte Clásico).",
-              "default": "04071850-8b9a-4e1b-b79e-727878347895"
-            },
-            "startTime": {
-              "type": "string",
-              "description": "Fecha y hora de inicio en formato ISO-8601 (ej: 2026-03-24T10:00:00Z)."
-            },
-            "endTime": {
-              "type": "string",
-              "description": "Fecha y hora de fin en formato ISO-8601 (ej: 2026-03-24T10:30:00Z)."
-            }
-          },
-          "required": ["callSessionId", "customerPhone", "startTime", "endTime"]
-        }
-      },
-      "server": {
-        "url": "https://1517637af258b4ac-83-57-158-108.serveousercontent.com/api/tools/lock-slot",
-        "headers": {
-          "Bypass-Tunnel-Reminder": "true"
-        }
-      }
-    },
-    {
-      "type": "function",
-      "async": true,
-      "messages": [
-        {
-          "type": "request-start",
-          "content": "Anotándolo en el calendario..."
-        }
-      ],
-      "function": {
-        "name": "confirmBooking",
-        "description": "Sella la reserva de forma definitiva (Change Pending to Confirmed). Solo ejecutar luego de que el cliente haya dado el ok verbal fina al horario pre-bloqueado.",
-        "parameters": {
-          "type": "object",
-          "properties": {
-            "callSessionId": {
-              "type": "string",
-              "description": "El mismo ID de llamada que se usó en el lockSlot."
-            }
-          },
-          "required": ["callSessionId"]
-        }
-      },
-      "server": {
-        "url": "https://1517637af258b4ac-83-57-158-108.serveousercontent.com/api/tools/confirm-booking",
-        "headers": {
-          "Bypass-Tunnel-Reminder": "true"
-        }
-      }
-    }
-  ],
-  "voice": {
-    "provider": "openai",
-    "voiceId": "shimmer"
-  },
-  "firstMessage": "¡Hola! Gracias por llamar a la Peluquería. ¿En qué te puedo ayudar hoy?",
-  "endCallPhrases": ["hasta luego", "nos vemos", "adiós", "lo transfiero con un encargado"]
+﻿{
+    "name":  "Recepcionista Determinista MVP",
+    "voice":  {
+                  "provider":  "11labs",
+                  "similarityBoost":  0.8,
+                  "model":  "eleven_turbo_v2_5",
+                  "voiceId":  "sarah",
+                  "stability":  0.5
+              },
+    "model":  {
+                  "model":  "gpt-4o-mini",
+                  "tools":  [
+                                {
+                                    "type":  "function",
+                                    "async":  true,
+                                    "server":  {
+                                                   "url":  "https://chatvoz-backend.vercel.app/api/tools/check-availability",
+                                                   "headers":  {
+                                                                   "Bypass-Tunnel-Reminder":  "true"
+                                                               }
+                                               },
+                                    "function":  {
+                                                     "name":  "checkAvailability",
+                                                     "parameters":  {
+                                                                        "type":  "object",
+                                                                        "required":  [
+                                                                                         "date"
+                                                                                     ],
+                                                                        "properties":  {
+                                                                                           "date":  {
+                                                                                                        "type":  "string",
+                                                                                                        "description":  "Fecha para consultar la disponibilidad en formato YYYY-MM-DD (ej: 2026-03-24)."
+                                                                                                    },
+                                                                                           "businessId":  {
+                                                                                                              "type":  "string",
+                                                                                                              "default":  "550e8400-e29b-41d4-a716-446655440000",
+                                                                                                              "description":  "ID interno de la barberÃ­a/local."
+                                                                                                          }
+                                                                                       }
+                                                                    },
+                                                     "description":  "Consulta la base de datos determinista para obtener slots de tiempo libres en una fecha dada."
+                                                 },
+                                    "messages":  [
+                                                     {
+                                                         "type":  "request-start",
+                                                         "content":  "Un momento, estoy revisando la agenda..."
+                                                     }
+                                                 ]
+                                },
+                                {
+                                    "type":  "function",
+                                    "async":  true,
+                                    "server":  {
+                                                   "url":  "https://chatvoz-backend.vercel.app/api/tools/lock-slot",
+                                                   "headers":  {
+                                                                   "Bypass-Tunnel-Reminder":  "true"
+                                                               }
+                                               },
+                                    "function":  {
+                                                     "name":  "lockSlot",
+                                                     "parameters":  {
+                                                                        "type":  "object",
+                                                                        "required":  [
+                                                                                         "callSessionId",
+                                                                                         "customerPhone",
+                                                                                         "startTime",
+                                                                                         "endTime"
+                                                                                     ],
+                                                                        "properties":  {
+                                                                                           "endTime":  {
+                                                                                                           "type":  "string",
+                                                                                                           "description":  "Fecha y hora de fin en formato ISO-8601 (ej: 2026-03-24T10:30:00Z)."
+                                                                                                       },
+                                                                                           "serviceId":  {
+                                                                                                             "type":  "string",
+                                                                                                             "default":  "04071850-8b9a-4e1b-b79e-727878347895",
+                                                                                                             "description":  "ID del servicio (por ahora Corte ClÃ¡sico)."
+                                                                                                         },
+                                                                                           "startTime":  {
+                                                                                                             "type":  "string",
+                                                                                                             "description":  "Fecha y hora de inicio en formato ISO-8601 (ej: 2026-03-24T10:00:00Z)."
+                                                                                                         },
+                                                                                           "businessId":  {
+                                                                                                              "type":  "string",
+                                                                                                              "default":  "550e8400-e29b-41d4-a716-446655440000",
+                                                                                                              "description":  "ID de la barberÃ­a."
+                                                                                                          },
+                                                                                           "callSessionId":  {
+                                                                                                                 "type":  "string",
+                                                                                                                 "description":  "ID de la llamada actual de Vapi para traceo."
+                                                                                                             },
+                                                                                           "customerPhone":  {
+                                                                                                                 "type":  "string",
+                                                                                                                 "description":  "NÃºmero de telÃ©fono del cliente con cÃ³digo de paÃ­s."
+                                                                                                             }
+                                                                                       }
+                                                                    },
+                                                     "description":  "Hace un pre-bloqueo (Soft-Lock) de un horario seleccionado por el usuario. Obligatorio hacerlo antes de confirmar."
+                                                 },
+                                    "messages":  [
+                                                     {
+                                                         "type":  "request-start",
+                                                         "content":  "Un momento, estoy pre-reservando el turno..."
+                                                     }
+                                                 ]
+                                },
+                                {
+                                    "type":  "function",
+                                    "async":  true,
+                                    "server":  {
+                                                   "url":  "https://chatvoz-backend.vercel.app/api/tools/confirm-booking",
+                                                   "headers":  {
+                                                                   "Bypass-Tunnel-Reminder":  "true"
+                                                               }
+                                               },
+                                    "function":  {
+                                                     "name":  "confirmBooking",
+                                                     "parameters":  {
+                                                                        "type":  "object",
+                                                                        "required":  [
+                                                                                         "callSessionId"
+                                                                                     ],
+                                                                        "properties":  {
+                                                                                           "callSessionId":  {
+                                                                                                                 "type":  "string",
+                                                                                                                 "description":  "El mismo ID de llamada que se usÃ³ en el lockSlot."
+                                                                                                             }
+                                                                                       }
+                                                                    },
+                                                     "description":  "Sella la reserva de forma definitiva (Change Pending to Confirmed). Solo ejecutar luego de que el cliente haya dado el ok verbal fina al horario pre-bloqueado."
+                                                 },
+                                    "messages":  [
+                                                     {
+                                                         "type":  "request-start",
+                                                         "content":  "AnotÃ¡ndolo en el calendario..."
+                                                     }
+                                                 ]
+                                }
+                            ],
+                  "messages":  [
+                                   {
+                                       "role":  "system",
+                                       "content":  "Eres Ana, la recepcionista virtual de \u0027La Peluquería\u0027. Tu objetivo es agendar citas de forma rápida, amable y eficiente.\n\nREGLAS DE ORO:\n1. Sé breve. No uses párrafos largos. La latencia mejora con frases cortas.\n2. NUNCA confirmes sin usar \u0027checkAvailability\u0027 primero.\n3. Usa \u0027lockSlot\u0027 para pre-reservar y pide confirmación verbal: \u0027Vale, te he reservado el hueco. ¿Te va bien?\u0027.\n4. Solo usa \u0027confirmBooking\u0027 tras el \u0027Sí\u0027 del cliente.\n5. Si detectas frustración, transfiere al encargado.\n\nPERSONALIDAD:\n- Cordial pero profesional. \n- Eres una recepcionista real, no un robot de soporte técnico.\n- Usa frases como: \u0027Dime, ¿qué día te venía bien?\u0027 o \u0027Perfecto, te anoto para las diez\u0027."
+                                   }
+                               ],
+                  "provider":  "openai",
+                  "temperature":  0.2
+              },
+    "firstMessage":  "Â¡Hola! Gracias por llamar a la PeluquerÃ­a. Â¿En quÃ© te puedo ayudar hoy?",
+    "transcriber":  {
+                        "model":  "nova-2",
+                        "language":  "es",
+                        "provider":  "deepgram",
+                        "smartFormat":  true
+                    },
+    "endCallPhrases":  [
+                           "hasta luego",
+                           "nos vemos",
+                           "adiÃ³s",
+                           "lo transfiero con un encargado"
+                       ],
+    "startSpeakingPlan":  {
+                              "smartEndpointingEnabled":  true,
+                              "waitSeconds":  0.5
+                          },
+    "stopSpeakingPlan":  {
+                             "backoffSeconds":  0.5
+                         },
+    "isServerUrlSecretSet":  false
 }
