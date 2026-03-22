@@ -27,8 +27,12 @@ export const checkAvailability = async (req, res) => {
 
 export const lockSlot = async (req, res) => {
     try {
-        const { callSessionId, businessId, customerPhone, serviceId, startTime, endTime } = req.body;
+        let { callSessionId, businessId, customerPhone, serviceId, startTime, endTime } = req.body;
         
+        // Fallbacks hardcoded si llegan undefined
+        businessId = businessId || "550e8400-e29b-41d4-a716-446655440000";
+        serviceId = serviceId || "04071850-8b9a-4e1b-b79e-727878347895";
+
         console.log(`[Webhook] Bloqueando slot ${startTime} para ${customerPhone}`);
 
         // 1. Asegurar la existencia del cliente (upsert)
@@ -63,8 +67,8 @@ export const lockSlot = async (req, res) => {
             message: "Turno pre-reservado (Lock activo por 5 minutos)."
         });
     } catch (error) {
-        console.error("Error en lockSlot:", error);
-        return res.status(500).json({ success: false, error: 'Internal server error' });
+        console.error("Error detallado en lockSlot:", error);
+        return res.status(500).json({ success: false, error: 'Internal server error', details: error.message || error });
     }
 };
 
