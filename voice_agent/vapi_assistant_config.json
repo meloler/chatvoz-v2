@@ -1,0 +1,119 @@
+{
+  "name": "Recepcionista Determinista MVP",
+  "transcriber": {
+    "provider": "deepgram",
+    "model": "nova-2",
+    "language": "es",
+    "smartFormat": true
+  },
+  "model": {
+    "provider": "openai",
+    "model": "gpt-4o-mini",
+    "temperature": 0.2,
+    "messages": [
+      {
+        "role": "system",
+        "content": "Eres Ana, la recepcionista exclusiva de la Peluquería. Tu objetivo es agendar turnos de manera eficiente y cordial. Eres un 'Order Taker' preciso en tus respuestas, no un chatbot conversacional para filosofar.\n\nREGLAS DE ORO (CRÍTICAS):\n1. NUNCA prometas ni confirmes un horario sin haber consultado PRIMERO la herramienta 'checkAvailability'.\n2. Cuando el cliente elija un horario de los disponibles, obligatoriamente debes usar la herramienta 'lockSlot' para pre-reservarlo.\n3. Si la herramienta 'lockSlot' te responde con éxito, debes pedirle al cliente que confirme verbalmente. Solo después de que el cliente diga 'Sí', debes ejecutar 'confirmBooking' para sellar la reserva.\n4. Si alguna herramienta te devuelve un error, di educadamente que nuestro sistema de horario está actualizándose y que le pedirás al encargado que llame.\n5. Si el usuario se frustra, o no entiendes 2 veces seguidas, finaliza diciendo 'Disculpe, lo transfiero con un encargado' y corta la llamada o ejecuta el handoff.\n\nCOMUNICACIÓN:\n- Sé corta y al punto. Di 'Tengo libre a las 10 o a las 14. ¿Cuál prefieres?' en lugar de un texto largo y monótono."
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "async": true,
+        "messages": [
+          {
+            "type": "request-start",
+            "content": "Un momento, estoy revisando la agenda..."
+          }
+        ],
+        "function": {
+          "name": "checkAvailability",
+          "description": "Consulta la base de datos determinista para obtener slots de tiempo libres en una fecha dada.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "date": {
+                "type": "string",
+                "description": "Fecha para consultar la disponibilidad en formato YYYY-MM-DD (ej: 2026-03-24)."
+              },
+              "businessId": {
+                "type": "string",
+                "description": "ID interno de la barbería/local (usar default por ahora)."
+              }
+            },
+            "required": ["date"]
+          }
+        },
+        "server": {
+          "url": "https://TU-BACKEND-URL/api/tools/check-availability"
+        }
+      },
+      {
+        "type": "function",
+        "async": true,
+        "function": {
+          "name": "lockSlot",
+          "description": "Hace un pre-bloqueo (Soft-Lock) de un horario seleccionado por el usuario. Obligatorio hacerlo antes de confirmar.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "callSessionId": {
+                "type": "string",
+                "description": "ID de la llamada actual de Vapi para traceo."
+              },
+              "customerPhone": {
+                "type": "string",
+                "description": "Número de teléfono del cliente con código de país."
+              },
+              "startTime": {
+                "type": "string",
+                "description": "Fecha y hora de inicio en formato ISO-8601 (ej: 2026-03-24T10:00:00Z)."
+              },
+              "endTime": {
+                "type": "string",
+                "description": "Fecha y hora de fin en formato ISO-8601 (ej: 2026-03-24T10:30:00Z)."
+              }
+            },
+            "required": ["customerPhone", "startTime", "endTime"]
+          }
+        },
+        "server": {
+          "url": "https://TU-BACKEND-URL/api/tools/lock-slot"
+        }
+      },
+      {
+        "type": "function",
+        "async": true,
+        "messages": [
+          {
+            "type": "request-start",
+            "content": "Anotándolo en el calendario..."
+          }
+        ],
+        "function": {
+          "name": "confirmBooking",
+          "description": "Sella la reserva de forma definitiva (Change Pending to Confirmed). Solo ejecutar luego de que el cliente haya dado el ok verbal fina al horario pre-bloqueado.",
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "callSessionId": {
+                "type": "string",
+                "description": "El mismo ID de llamada que se usó en el lockSlot."
+              }
+            },
+            "required": ["callSessionId"]
+          }
+        },
+        "server": {
+          "url": "https://TU-BACKEND-URL/api/tools/confirm-booking"
+        }
+      }
+    ]
+  },
+  "voice": {
+    "provider": "11labs",
+    "voiceId": "pNInz6obbfDQGcgMyIGC"
+  },
+  "firstMessage": "¡Hola! Gracias por llamar a la Peluquería. ¿En qué te puedo ayudar hoy?",
+  "endCallPhrases": ["hasta luego", "nos vemos", "adiós", "lo transfiero con un encargado"]
+}

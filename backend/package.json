@@ -1,0 +1,18 @@
+{
+  "name": "chatvoz-backend",
+  "version": "1.0.0",
+  "description": "Deterministic Booking Backend for Voice AI",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.43.0",
+    "cors": "^2.8.5",
+    "date-fns": "^3.6.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}
